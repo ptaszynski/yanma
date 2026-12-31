@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.egg-info/
+/build/
+/dist/
+/site/
+/sources/
+.venv/
+.DS_Store
+/node_modules/
+/work/
+/dictionary/

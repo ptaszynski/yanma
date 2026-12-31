@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yanma"
+dynamic = ["version"]
+description = "Finds and masks names of persons and other personal information in Japanese text"
+readme = "README.md"
+authors = [{ name = "Michal Ptaszynski" }]
+license = "BSD-3-Clause AND CC-BY-SA-4.0"
+license-files = ["LICENSE", "docs/licenses.md", "docs/Apache-2.0.txt"]
+keywords = ["Japanese", "pseudonymization", "personal names", "privacy", "MeCab", "CRF"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: Japanese",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Text Processing :: Linguistic",
+]
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.23",
+    # MeCab. For newer versions of Python, see docs/installation.md.
+    "fugashi>=1.4; python_version < '3.15'",
+]
+
+[project.optional-dependencies]
+training = ["python-crfsuite>=0.9.9", "scipy>=1.10"]
+
+[project.scripts]
+yanma = "yanma.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/ptaszynski/yanma"
+Demo = "https://ptaszynski.github.io/yanma/"
+Documentation = "https://github.com/ptaszynski/yanma#documentation"
+Changelog = "https://github.com/ptaszynski/yanma/blob/main/CHANGELOG.md"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+packages = ["yanma", "yanma.data", "yanma.page"]
+
+[tool.setuptools.package-data]
+"yanma.data" = ["*.gz"]
+"yanma.page" = ["*.html", "*.css", "*.js", "*.svg"]
+
+[tool.setuptools.dynamic]
+version = { attr = "yanma.__version__" }

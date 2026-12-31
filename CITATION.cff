@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use yanma in your research, please cite it as below."
+type: software
+title: "yanma: finding and masking personal names in Japanese text"
+abstract: "yanma (Yet Another Name MAsker) finds names of persons and other personal information in Japanese text and replaces them with placeholders. It uses MeCab with its own dictionary and a conditional random field."
+authors:
+  - family-names: Ptaszynski
+    given-names: Michal
+version: 1.0.0
+date-released: 2027-01-01
+license:
+  - BSD-3-Clause
+  - CC-BY-SA-4.0
+url: "https://ptaszynski.github.io/yanma/"
+repository-code: "https://github.com/ptaszynski/yanma"
+keywords:
+  - Japanese
+  - personal names
+  - pseudonymization
+  - natural language processing

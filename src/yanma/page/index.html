@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>yanma: masks names in Japanese text</title>
+<meta name="description" content="A program that finds names of persons, addresses, telephone numbers and other personal information in Japanese text and replaces them with placeholders. It runs in your browser.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="https://github.com/ptaszynski/yanma">
+    <img src="icon.svg" alt="" width="40" height="40">
+    <span><strong>yanma</strong><small data-t="tagline">Masks names in Japanese text</small></span>
+  </a>
+  <nav>
+    <button type="button" id="language" lang="ja">日本語</button>
+    <a href="https://github.com/ptaszynski/yanma" data-t="repository">Documentation on GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <p class="lead" data-t="lead">yanma finds names of persons, account names, postal addresses, web and e-mail addresses, telephone numbers and bank accounts, and replaces them with placeholders.</p>
+
+  <form id="form" class="card">
+    <label for="input" data-t="input">A Japanese sentence</label>
+    <textarea id="input" lang="ja" rows="3" spellcheck="false" autocomplete="off" aria-describedby="count hint"></textarea>
+    <div class="under">
+      <span id="hint" data-t="hint">One sentence of up to 1,000 characters</span>
+      <span id="count"></span>
+    </div>
+    <div class="examples">
+      <span data-t="examples">Examples:</span>
+      <span id="examples"></span>
+    </div>
+    <details id="options">
+      <summary data-t="types">Types to replace</summary>
+      <div id="types"></div>
+    </details>
+    <div class="actions">
+      <button type="submit" id="run" class="main" data-t="run">Mask the text</button>
+      <button type="button" id="open" data-t="open" hidden>Open a file …</button>
+      <input type="file" id="file" hidden>
+      <span id="status" role="status"></span>
+    </div>
+  </form>
+
+  <section id="result" hidden>
+    <p id="note" class="note" hidden></p>
+    <div class="card">
+      <div class="title">
+        <h2 data-t="masked">Masked text</h2>
+        <span>
+          <button type="button" id="copy" data-t="copy">Copy</button>
+          <a id="download" class="button" data-t="download" hidden>Download</a>
+        </span>
+      </div>
+      <div id="masked" class="text" lang="ja"></div>
+    </div>
+    <div class="card">
+      <div class="title"><h2 data-t="found">What was found</h2><span id="numbers"></span></div>
+      <div id="marked" class="text" lang="ja"></div>
+      <button type="button" id="more" hidden></button>
+      <table id="table">
+        <thead><tr><th data-t="passage">Passage</th><th data-t="type">Type</th><th data-t="reason">Why</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <details id="reading" class="card">
+      <summary data-t="reading">How the program read the text</summary>
+      <p data-t="readingAbout">MeCab cut the text into these words. Below each word are its class in the dictionary and the probability that it is a part of a name.</p>
+      <div id="words" lang="ja"></div>
+    </details>
+  </section>
+
+  <section class="facts">
+    <h2 data-t="factsTitle">Please note</h2>
+    <ul id="facts"></ul>
+  </section>
+  <section class="facts" id="offline">
+    <h2 data-t="offlineTitle">Offline demo for texts of any length</h2>
+    <p data-t="offlineAbout">After the installation, the same page runs on your own computer, without a limit. It also masks files.</p>
+    <pre><code>pip install https://github.com/ptaszynski/yanma/releases/download/v1.0.0/yanma-1.0.0-py3-none-any.whl
+yanma demo</code></pre>
+  </section>
+  <noscript><p class="note">This page needs JavaScript.</p></noscript>
+</main>
+
+<footer>
+  <div>
+    <span id="version">yanma</span>
+    <span>Michal Ptaszynski</span>
+    <a href="https://github.com/ptaszynski/yanma/blob/main/LICENSE" data-t="license">BSD 3-Clause license</a>
+    <a href="https://github.com/ptaszynski/yanma/blob/main/docs/licenses.md" data-t="data">Licenses of the data</a>
+  </div>
+</footer>
+</body>
+</html>

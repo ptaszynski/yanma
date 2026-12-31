@@ -1,0 +1,59 @@
+name: Online demo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      YANMA_DICTIONARY: ${{ github.workspace }}/dictionary
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install ".[training]"
+      - run: sh .github/dictionary.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Compare both versions of the program, and test the examples in the documentation
+        run: |
+          cd tests
+          python -m unittest -v test_demo test_docs
+        env:
+          YANMA_TEST_FILE: ${{ github.workspace }}/expected.jsonl
+      - run: python demo/build.py site --dictionary dictionary
+      - name: Test both pages in three browsers
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium firefox webkit
+          node tests/page.mjs site expected.jsonl
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  # GitHub Pages needs a public repository
+  deploy:
+    needs: build
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

@@ -1,0 +1,43 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      YANMA_DICTIONARY: ${{ github.workspace }}/dictionary
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install ".[training]" build
+      - name: Compare the tag with the version of the package
+        run: test "$GITHUB_REF_NAME" = "v$(python -c 'import yanma; print(yanma.__version__)')"
+      - name: Dictionary
+        run: |
+          mkdir files
+          version=$(python -c "from yanma import dictionary; print(dictionary.VERSION)")
+          if [ "$GITHUB_REF_NAME" = "v$version" ]; then
+              python training/names_dictionary.py fetch sources
+              python training/names_dictionary.py build sources dictionary --persons training/persons.tsv.gz
+              cp training/weights.npz dictionary/
+              python training/names_dictionary.py pack dictionary "files/yanma-dictionary-$version.tar.xz"
+              cp dictionary/words.tsv.gz files/
+          else
+              sh .github/dictionary.sh
+          fi
+      - run: python -m unittest discover -s tests -v
+      - run: python -m build --wheel --outdir files
+      - name: Make the release
+        run: |
+          awk -v v="${GITHUB_REF_NAME#v}" '/^## /{p = ($2 == v); next} p' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" files/* --title "yanma ${GITHUB_REF_NAME#v}" --notes-file notes.md
