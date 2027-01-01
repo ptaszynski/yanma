@@ -196,6 +196,10 @@ class Files(Base):
                 self.assertEqual(os.listdir(self.work.name), ["in.txt.gz"])
         with self.assertRaises(FileNotFoundError):
             files.mask_file(self.path("x"), self.path("out.txt"), names=False)
+        with self.assertRaises(FileNotFoundError):  # no folder for the list
+            files.mask_file(self.src, self.path("out.txt"), names=False,
+                            passages=self.path("x/list.tsv"))
+        self.assertEqual(os.listdir(self.work.name), ["in.txt.gz"])
 
     def test_parts(self):
         whole = files.mask_file(self.src, self.path("whole.txt.gz"),

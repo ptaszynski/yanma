@@ -255,15 +255,16 @@ def mask_file(path, out, log=None, passages=None, workers=None,
     t0 = time.time()
     settings = _settings(options, piece_mb)
     stream, sha = open_input(path), hashlib.sha256()
-    jobs = pieces(stream, int(piece_mb * MB), sha)
-    first = list(islice(jobs, 2))           # one piece needs one process
-    workers = usual_workers() if workers is None else workers
-    workers = 1 if len(first) < 2 else workers
     total, read, seconds = Counter(), 0, 0.0
-    target = Output(out)
-    listing = Output(passages) if passages else None
+    target = listing = None
     try:
-        if listing:
+        jobs = pieces(stream, int(piece_mb * MB), sha)
+        first = list(islice(jobs, 2))       # one piece needs one process
+        workers = usual_workers() if workers is None else workers
+        workers = 1 if len(first) < 2 else workers
+        target = Output(out)
+        if passages:
+            listing = Output(passages)
             listing.write(("\t".join(LIST) + "\n").encode())
         for old, new, counts, rows, sec in _results(
                 chain(first, jobs), workers, options, listing is not None):
@@ -282,9 +283,9 @@ def mask_file(path, out, log=None, passages=None, workers=None,
         if listing:
             listing.close()
     except BaseException:
-        target.drop()
-        if listing:
-            listing.drop()
+        for x in (target, listing):
+            if x:
+                x.drop()
         raise
     finally:
         if path != "-":

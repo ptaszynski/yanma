@@ -39,7 +39,7 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps chromium firefox webkit
           node tests/page.mjs site expected.jsonl
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
@@ -55,5 +55,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
         id: deployment
