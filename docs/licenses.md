@@ -2,7 +2,7 @@
 
 The program is under the [BSD 3-Clause license](../LICENSE). This includes the Python package, the demo page, and the scripts for the training and the tests. The data files contain data from other sources. The following table lists these sources with their licenses.
 
-The files `sys.dic`, `matrix.bin`, `char.bin`, `unk.dic` and `weights.npz` belong to the dictionary that yanma downloads (`yanma-dictionary-1.0.0.tar.xz` in the [releases](https://github.com/ptaszynski/yanma/releases)). The online demo contains the same data in another form.
+The files `sys.dic`, `matrix.bin`, `char.bin`, `unk.dic` and `weights.npz` belong to the dictionary that yanma downloads (`yanma-dictionary-1.0.0.tar.xz` in the [release 1.0.0](https://github.com/ptaszynski/yanma/releases/tag/v1.0.0)). The online demo contains the same data in another form.
 
 | File | Source | License of the source |
 |---|---|---|

@@ -37,7 +37,7 @@ Names of cities, stations, companies, schools, shops and fictional characters st
 You need Python 3.11 to 3.14 on Linux, macOS or Windows.
 
 ```
-python -m pip install https://github.com/ptaszynski/yanma/releases/download/v1.0.0/yanma-1.0.0-py3-none-any.whl
+python -m pip install yanma
 ```
 
 When you use yanma for the first time, it downloads its dictionary (47 MB). After that, yanma works without a network connection. For Python 3.15, for a computer without a network connection and for other cases, see [docs/installation.md](docs/installation.md).

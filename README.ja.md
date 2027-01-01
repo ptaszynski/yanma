@@ -37,7 +37,7 @@ yanmaは、ニックネームや「さん」の付かない名前が多いウェ
 Linux、macOS、Windowsのいずれかと、Python 3.11~3.14が必要です。
 
 ```
-python -m pip install https://github.com/ptaszynski/yanma/releases/download/v1.0.0/yanma-1.0.0-py3-none-any.whl
+python -m pip install yanma
 ```
 
 最初に使うときに、辞書(47 MB)を自動的にダウンロードします。その後はネットワークに接続しなくても使えます。Python 3.15で使う場合や、ネットワークに接続していないパソコンで使う場合は、[docs/installation.md](docs/installation.md)(英語)をご覧ください。

@@ -1,7 +1,8 @@
 name: Release
 
 # The button "Run workflow" on the page "Actions" starts this workflow. It
-# publishes the release for the version of the package and adds the tag.
+# publishes the version of the package on PyPI and as a release on GitHub, and
+# it adds the tag.
 on:
   workflow_dispatch:
     inputs:
@@ -26,7 +27,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - run: python -m pip install ".[training]" build
+      - run: python -m pip install ".[training]" build twine
       - name: Version of the package
         id: version
         run: python -c "import yanma; print('version=' + yanma.__version__)" >> "$GITHUB_OUTPUT"
@@ -47,7 +48,21 @@ jobs:
           PACKAGE: ${{ steps.version.outputs.version }}
           GH_TOKEN: ${{ github.token }}
       - run: python -m unittest discover -s tests -v
-      - run: python -m build --wheel --outdir files
+      - name: Complete addresses for the links on the page on PyPI
+        shell: python
+        run: |
+          import os, re
+          version = "v" + os.environ["PACKAGE"]
+          text = open("README.md", encoding="utf-8").read()
+          text = re.sub(r'(\]\(|href=")(?!https?:|#)',
+                        rf"\1https://github.com/ptaszynski/yanma/blob/{version}/", text)
+          text = re.sub(r'src="(?!https?:)',
+                        f'src="https://raw.githubusercontent.com/ptaszynski/yanma/{version}/', text)
+          open("README.md", "w", encoding="utf-8").write(text)
+        env:
+          PACKAGE: ${{ steps.version.outputs.version }}
+      - run: python -m build --outdir files
+      - run: python -m twine check --strict files/*.whl files/*.tar.gz
       - name: Description of the changes
         run: |
           awk -v v="$PACKAGE" '/^## /{p = ($2 == v); next} p' CHANGELOG.md > notes.md
@@ -65,8 +80,26 @@ jobs:
           compression-level: 0
           retention-days: 1
 
-  release:
+  # PyPI accepts the package without a password, because the project on PyPI has
+  # this workflow and this environment as its trusted publisher
+  pypi:
     needs: files
+    if: ${{ inputs.publish }}
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/yanma/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+      - run: mkdir dist && cp files/*.whl files/*.tar.gz dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  release:
+    needs: [files, pypi]
     if: ${{ inputs.publish }}
     runs-on: ubuntu-latest
     permissions:

@@ -10,7 +10,7 @@ to try the program.
 """
 from .masker import TYPES, Masker, Span, Word
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 __all__ = ["TYPES", "Masker", "Span", "Word", "mask", "spans"]
 
 _usual = None

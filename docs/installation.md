@@ -11,7 +11,7 @@ A graphics card is not needed. The command `python --version` shows the version 
 ## Installation with pip
 
 ```
-python -m pip install https://github.com/ptaszynski/yanma/releases/download/v1.0.0/yanma-1.0.0-py3-none-any.whl
+python -m pip install yanma
 ```
 
 On macOS and Linux, the command is often `python3` in place of `python`. pip also installs the packages numpy and fugashi. fugashi contains MeCab, so you do not have to install MeCab.
@@ -21,7 +21,7 @@ If pip answers `externally-managed-environment`, or if you want to separate yanm
 ```
 python3 -m venv yanma-env
 source yanma-env/bin/activate
-python -m pip install https://github.com/ptaszynski/yanma/releases/download/v1.0.0/yanma-1.0.0-py3-none-any.whl
+python -m pip install yanma
 ```
 
 On Windows, the second line is `yanma-env\Scripts\activate`. Activate the environment again in every new terminal before you use yanma.
@@ -42,10 +42,7 @@ This download is the only time when yanma uses the network. To download the dict
 
 ### A computer without a network connection
 
-On another computer with the same system and the same version of Python, download these files:
-
-- the package `yanma-1.0.0-py3-none-any.whl` and the dictionary `yanma-dictionary-1.0.0.tar.xz` from the [releases](https://github.com/ptaszynski/yanma/releases)
-- the packages numpy and fugashi with the command `python -m pip download numpy fugashi`
+On another computer with the same system and the same version of Python, download yanma and the packages that it needs with the command `python -m pip download yanma`. Also download the dictionary [yanma-dictionary-1.0.0.tar.xz](https://github.com/ptaszynski/yanma/releases/download/v1.0.0/yanma-dictionary-1.0.0.tar.xz).
 
 Copy all files to the computer without a network connection, and use these commands in the folder with the files:
 
@@ -72,7 +69,7 @@ The package mecab-python3 can be used in place of fugashi. All three ways lead t
 The types `URL`, `EMAIL`, `TEL` and `BANK_ACCOUNT` are found with rules that need only Python. The following commands install yanma without other packages and mask only these four types:
 
 ```
-python -m pip install --no-deps https://github.com/ptaszynski/yanma/releases/download/v1.0.0/yanma-1.0.0-py3-none-any.whl
+python -m pip install --no-deps yanma
 yanma text --no-names "電話は090-0000-0000です。"
 ```
 

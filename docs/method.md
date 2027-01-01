@@ -22,7 +22,7 @@ Before MeCab reads the text, yanma changes all letters to the same form. Full-wi
 
 ### Classes of words
 
-In this dictionary, each word has a number in place of the usual grammatical information. The file `words.tsv.gz` in the [releases](https://github.com/ptaszynski/yanma/releases) is a table of these numbers. For each number, the table shows the word, its class, all classes that the word can have, and how many persons in the Japanese Wikipedia have this family name or first name.
+In this dictionary, each word has a number in place of the usual grammatical information. The file `words.tsv.gz` in the [release 1.0.0](https://github.com/ptaszynski/yanma/releases/tag/v1.0.0) is a table of these numbers. For each number, the table shows the word, its class, all classes that the word can have, and how many persons in the Japanese Wikipedia have this family name or first name.
 
 | Class | Words |
 |---|---|
