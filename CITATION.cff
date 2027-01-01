@@ -6,7 +6,7 @@ abstract: "yanma (Yet Another Name MAsker) finds names of persons and other pers
 authors:
   - family-names: Ptaszynski
     given-names: Michal
-version: 1.0.1
+version: 1.0.2
 date-released: 2027-01-01
 # This DOI stands for all versions. Each version has its own DOI on Zenodo.
 doi: 10.5281/zenodo.25857535
