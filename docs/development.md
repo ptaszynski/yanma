@@ -52,5 +52,5 @@ When you change a regular expression or a list in the Python modules, the online
 
 1. Change the number of the version in `src/yanma/__init__.py`, and describe the changes in `CHANGELOG.md`.
 2. If the dictionary or the weights have changed, change `VERSION` and the checksums `FILES` in `src/yanma/dictionary.py` as well. The version of the dictionary is the number of the first release with this dictionary.
-3. Push a tag with the number of the version, for example `v1.0.0`. The workflow `release.yml` then builds the dictionary from its sources, compares it with the checksums, runs all tests, and publishes the release with the package and the dictionary.
+3. Open the workflow [Release](https://github.com/ptaszynski/yanma/actions/workflows/release.yml) and press "Run workflow". This workflow builds the dictionary from its sources, compares it with the checksums, and runs all tests. Then it publishes the release with the package and the dictionary, and it adds a tag with the number of the version, for example `v1.0.0`. For a trial without a release, remove the mark at "Publish the release".
 4. The workflow `demo.yml` builds the online demo after each change of the branch `main`, tests it in three browsers and publishes it.
