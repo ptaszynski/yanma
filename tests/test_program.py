@@ -132,6 +132,23 @@ class Commands(Program):
                              data=TEXT.encode()).decode(), WANT)
         self.assertIn(b"numpy", run("info"))
 
+    @unittest.skipIf(os.name == "nt", "the pipes of Windows are different")
+    def test_reader_ends_first(self):
+        """No message when the next program in a pipe ends, as in
+        yanma text < FILE | head."""
+        with open(self.path("a.txt"), "wb") as f:
+            f.write(b"a@b.jp\n" * 100000)
+        for args in (["text"], ["file", "-", "--out", "-", "--workers", "1"]):
+            with self.subTest(args=args), open(self.path("a.txt"), "rb") as f:
+                p = subprocess.Popen(
+                    [sys.executable, "-m", "yanma", *args, "--no-names"],
+                    stdin=f, env=dict(ENV, PYTHONUNBUFFERED=""),
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                self.assertEqual(p.stdout.readline(), b"[[EMAIL]]\n")
+                p.stdout.close()
+                self.assertEqual((p.stderr.read(), p.wait(60)), (b"", 1))
+                p.stderr.close()
+
 
 class Demo(Program):
     """The server of `yanma demo`."""

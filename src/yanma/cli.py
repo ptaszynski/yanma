@@ -223,9 +223,18 @@ def main(argv=None):
             print(dictionary.download(a.archive, a.to, a.force))
         else:
             _info()
+        print(end="", flush=True)
     except KeyboardInterrupt:
         print(file=sys.stderr)
         return 130
+    except BrokenPipeError as e:
+        if a.command == "file" and a.out != "-":
+            print("yanma: %s" % e, file=sys.stderr)
+        else:
+            # The program that reads the output has ended, as in
+            # yanma info | head. Python would print a message when it ends.
+            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return 1
     except ImportError as e:
         print("yanma: %s\nNames of persons need two packages:\n"
               "    python -m pip install numpy fugashi\n"
