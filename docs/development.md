@@ -50,7 +50,8 @@ When you change a regular expression or a list in the Python modules, the online
 
 ## Releases
 
-1. Change the number of the version in `src/yanma/__init__.py`, and describe the changes in `CHANGELOG.md`.
+1. Change the number of the version in `src/yanma/__init__.py`. Change the version and the date in `CITATION.cff` as well, and describe the changes in `CHANGELOG.md`.
 2. If the dictionary or the weights have changed, change `VERSION` and the checksums `FILES` in `src/yanma/dictionary.py` as well. The version of the dictionary is the number of the first release with this dictionary.
 3. Open the workflow [Release](https://github.com/ptaszynski/yanma/actions/workflows/release.yml) and press "Run workflow". This workflow builds the dictionary from its sources, compares it with the checksums, and runs all tests. Then it publishes the package on [PyPI](https://pypi.org/project/yanma/). After that, it publishes the release on GitHub and adds a tag with the number of the version, for example `v1.0.1`. A new dictionary is a part of the release on GitHub. PyPI accepts every version only once, so a correction needs a new number. For a trial without a release, remove the mark at "Publish the release".
-4. The workflow `demo.yml` builds the online demo after each change of the branch `main`, tests it in three browsers and publishes it.
+4. Zenodo archives each release on GitHub and assigns a DOI to the new version. After the release, change the version and the DOI of the citation in `README.md` and `README.ja.md`. The DOI in `CITATION.cff` stands for all versions, so it stays the same.
+5. The workflow `demo.yml` builds the online demo after each change of the branch `main`, tests it in three browsers and publishes it.

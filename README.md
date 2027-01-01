@@ -1,6 +1,7 @@
 # yanma
 
 [![Tests](https://github.com/ptaszynski/yanma/actions/workflows/tests.yml/badge.svg)](https://github.com/ptaszynski/yanma/actions/workflows/tests.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25857535.svg)](https://doi.org/10.5281/zenodo.25857535)
 
 yanma (Yet Another Name MAsker) finds names of persons and other personal information in Japanese text and replaces them with placeholders.
 
@@ -112,7 +113,11 @@ Please open an [issue](https://github.com/ptaszynski/yanma/issues) when you find
 
 ## Citation
 
-If you use yanma in your research, please cite this repository. The button "Cite this repository" on GitHub shows the citation, which comes from [CITATION.cff](CITATION.cff).
+If you use yanma in your research, please cite the version that you used:
+
+> Ptaszynski, M. (2027). yanma: finding and masking personal names in Japanese text (version 1.0.1). Zenodo. https://doi.org/10.5281/zenodo.25857536
+
+Each version has its own DOI on Zenodo. The DOI [10.5281/zenodo.25857535](https://doi.org/10.5281/zenodo.25857535) stands for all versions and leads to the newest one. The button "Cite this repository" on GitHub shows the citation in the formats APA and BibTeX. The data of this citation come from [CITATION.cff](CITATION.cff).
 
 ## Author and license
 

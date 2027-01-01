@@ -8,6 +8,8 @@ authors:
     given-names: Michal
 version: 1.0.1
 date-released: 2027-01-01
+# This DOI stands for all versions. Each version has its own DOI on Zenodo.
+doi: 10.5281/zenodo.25857535
 # Zenodo accepts only one license here. The data are under other licenses, see
 # docs/licenses.md.
 license: BSD-3-Clause
