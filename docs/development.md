@@ -48,6 +48,8 @@ GitHub runs all tests after each change on Linux, macOS and Windows with Python 
 
 When you change a regular expression or a list in the Python modules, the online demo uses the change after the next build. When you change the program itself, for example the order of two rules, please make the same change in `demo/engine`. The test `tests/test_demo.py` shows the differences between both versions.
 
+The rules in `contacts.py` and `addresses.py` read only the lines that match the pattern `CAND_RE` of the same module. When you add a form to a rule, please add it to this pattern as well. Also add the form to the function that writes random lines for the tests (`random_line` in `tests/test_contacts.py` or `random_address` in `tests/test_names.py`). The tests then show whether the pattern matches all lines that the rules change.
+
 ## Releases
 
 1. Change the number of the version in `src/yanma/__init__.py`. Change the version and the date in `CITATION.cff` as well, and describe the changes in `CHANGELOG.md`.

@@ -98,15 +98,32 @@ DISTRICT_BEFORE = re.compile("(?:郡|" + PREFECTURES + ")[ 　]?$")
 KANJI_OR_KATAKANA = re.compile("[一-鿿ァ-ヶ]")
 KANJI_OR_DIGIT_END = re.compile("[一-鿿0-9０-９]$")
 KATAKANA_END = re.compile("[ァ-ヶー][ァ-ヶ]$")
+HIRAGANA_PAIR = re.compile("[ぁ-ん]{2}")
+# 番 in the meaning of "most" and the first number of another word. The number
+# of a house with these characters ends with 号 (九番九号).
+MOST = re.compile("[" + _K + "]+ ?番 ?の?[" + _K + "の -]*")
 SPACES = re.compile("[ 　]")
-# The cheap test, on the original text
+# The cheap test, on the original text. A line without a match contains no
+# address. The pattern starts with one set of characters, which lets the engine
+# skip all other characters quickly. tests/test_names.py compares the pattern
+# with find() on random lines.
 _D = "0-9０-９"
+_N = "[" + _D + _K + "]"
+_S = "[ 　\xa0]"                 # the characters that MAP turns into a space
+_H = "[\\-－" + DASHES + "]"      # and into a hyphen
 CAND_RE = re.compile(
-    "〒|郵便番号|丁目|番地|番[ 　]?[" + _D + _K + "]{1,4}[ 　]?号"
-    "|[一-鿿々ァ-ヶーの 　][" + _D + "]{1,4}[\\-－" + DASHES + "][" + _D
-    + "]{1,4}[\\-－" + DASHES + "][" + _D + "]"
-    "|[市区町村][^\n" + _D + "、。！？!?]{0,24}[" + _D + "]"
-    "|(?:上|下|東入|西入)[ルるﾙ]")
+    "[〒郵丁番京市区町村" + _D + _K + "](?:(?<=〒)|(?<=郵)便番号|(?<=丁)目"
+    "|(?<=番)(?:地|" + _S + "{0,2}の?" + _S + "?" + _N + ")"
+    "|(?<=京)都市[一-鿿]{1,3}区"
+    # a municipality and the first digit after it
+    "|(?<=[市区町村])[" + TOWN_CHARS.replace(_D, "") + " 　\\-－−]{0,40}+["
+    + _D + "]"
+    # 9-9-9 and 9の9の9
+    "|(?<=" + _N + ")" + _S + "?(?:" + _H + _N + "{1,5}" + _S + "?" + _H
+    + "|の" + _N + "{1,5}" + _S + "?の)" + _N +
+    # a postal code without a word before it
+    "|(?<=[" + _D + "])[" + _D + "]{2}" + _H + "[" + _D + "]{4}" + _S + "?(?:"
+    + PREFECTURES + "))")
 
 
 class Places:
@@ -261,6 +278,8 @@ def _one(line, d, m, places):
         return None
     if sk in ("n", "n番") and not digits:
         return None
+    if MOST.fullmatch(d, s, e):             # 一番の一押し, 一番一生懸命
+        return None
     if e < len(d) and d[e] == "-" and d[e + 1:e + 2].isdigit():
         return None
     if DATE.fullmatch(d, s, e):             # 丸の内2001-01-01
@@ -321,6 +340,9 @@ def _one(line, d, m, places):
             region[t] in "中大東西南北上下前後町表平台作流関界原島林森"
             or KANJI_OR_DIGIT_END.search(region[:t])        # 500円3-5-7
             or KATAKANA_END.search(region)):
+        t = None
+    if t and not chome and not sk.startswith("n番地") and \
+            HIRAGANA_PAIR.match(region, t - 1):         # ください9-9-9
         t = None
     if t is None:
         if (chome and digits) or sk.startswith("n番地"):

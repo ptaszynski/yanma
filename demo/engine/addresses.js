@@ -159,6 +159,7 @@ function one(line, d, m, places) {
   const digits = "0123456789".includes(d[s]);
   if (!strong && !fullmatch(P("LOOSE"), sk) && !["n", "n番", "n丁目"].includes(sk)) return null;
   if (["n", "n番"].includes(sk) && !digits) return null;
+  if (fullmatch(P("MOST"), d.slice(s, e))) return null;     // 一番の一押し, 一番一生懸命
   if (e < d.length && d[e] === "-" && isDigit(d.slice(e + 1, e + 2))) return null;
   if (fullmatch(P("DATE"), d.slice(s, e))) return null;
   const r = search(P("REGION"), line, s - 40, s);
@@ -205,6 +206,9 @@ function one(line, d, m, places) {
     search(P("KANJI_OR_DIGIT_END"), region.slice(0, t)) ||
     search(P("KATAKANA_END"), region))) {
     t = null;
+  }
+  if (t && !chome && !sk.startsWith("n番地") && match(P("HIRAGANA_PAIR"), region, t - 1)) {
+    t = null;                               // ください9-9-9
   }
   if (t === null && ((chome && digits) || sk.startsWith("n番地"))) {
     const q = search(P("RUN"), region);

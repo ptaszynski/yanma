@@ -74,6 +74,11 @@ def character_class(items, ignore_case):
                 names != {"CATEGORY_NOT_WORD", "CATEGORY_DIGIT"}:
             raise ValueError("unknown class: %r" % (items,))
         return r"[\p{L}\p{Nl}\p{No}]"
+    if "CATEGORY_NOT_SPACE" in names:       # [^\S\n]: any space but \n
+        if not negated or len(names) > 1:
+            raise ValueError("unknown class: %r" % (items,))
+        return "[" + ranges(accepted(r"\s", False) - {
+            chr(av) for op, av in items if op is C.LITERAL}) + "]"
     out = ""
     for op, av in items:
         if op is C.LITERAL or op is C.RANGE:

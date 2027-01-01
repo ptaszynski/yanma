@@ -326,7 +326,7 @@ DATE_FIRST = re.compile(r"(?:19|20)[0-9]{2}-(?:0?[1-9]|1[0-2])-")
 
 # The end of a number with spaces directly before a letter, as in
 # 03 0000 0000www.example.com
-BEFORE_LETTER = re.compile(r"[0-9)] [0-9]{2,5}(?:-[0-9]{2,4})?[A-Za-z]")
+BEFORE_LETTER = re.compile(" [0-9" + _SEP[1:] + "{1,30}+(?<=[0-9])[A-Za-z]")
 # The names of photographs of mobile telephones contain the date and the time
 # in ten or twelve digits, from 2004 to 2009.
 DATE_TIME = re.compile("0[4-9](?:0[1-9]|1[0-2])(?:0[1-9]|[12][0-9]|3[01])"
@@ -968,6 +968,8 @@ ACCOUNT_RE = re.compile(
     "|口座" + _NO + "([0-9]{7})(?![0-9])"
     "|記号[^0-9\n\x00]{0,6}([01][0-9]{4}(?:-[0-9])?[^0-9\n\x00]{1,8}"
     "[0-9]{5,8})(?![0-9])", re.I)
+# One of these characters stands before every number that ACCOUNT_RE finds.
+ACCOUNT_FIRST = re.compile("[普当貯口記]")
 
 
 def _accounts(d):
@@ -981,7 +983,7 @@ def _accounts(d):
             yield a.start(), a.end(), "maybe"
             continue
         yield a.start(), a.end(), "postal"
-    if ACCOUNT_WORD.search(d) or "記号" in d or "普" in d:
+    if ACCOUNT_FIRST.search(d) is not None:
         for a in ACCOUNT_RE.finditer(d):
             s, e = a.span(a.lastindex)
             if _COUNTER_AFTER.match(d, e) is None:
@@ -994,9 +996,17 @@ ACCOUNT_WORD_BEFORE = re.compile("(?:" + ACCOUNT_WORD.pattern
 # --------------------------------------------------------------------------
 # The cheap test, on the original text. A line without a match cannot change.
 # The pattern starts with one set of characters, which lets the engine skip
-# all other characters quickly. tests/test_contacts.py checks that every
-# masked example passes this test.
+# all other characters quickly. tests/test_contacts.py compares the pattern
+# with the rules on examples and on random lines.
 # --------------------------------------------------------------------------
+
+
+def _forms(chars):
+    """A class with all characters that DASH_MAP turns into one of these."""
+    return "[" + "".join(re.escape(c) for c in sorted(
+        {*chars, *(chr(a) for a, b in DASH_MAP.items() if chr(b) in chars)})
+        ) + "]"
+
 
 _AT = "@＠﹫"
 _D = "0-9０-９"
@@ -1005,36 +1015,47 @@ _AL = _L + _D
 _TLD_ALT = "|".join(sorted(
     {_w(t.split("\\.")[-1]) for t in (TLD_A + "|" + TLD_B).split("|")},
     key=lambda x: (-len(x), x)))
-_SEPW = r"[ 　\-.．()（）・･/／_＿*＊－" + DASHES + "]"
+_SP = "[^\\S\n]"             # any space, as \s in the rules
+_CLOSE = _SP + "?" + _forms(")]}>〉》】」』≫") + _SP + "?[" + _L + "]"
+_SEPW = _forms(" -.()・･/_*")
 _CUE_DIGITS = "[^" + _D + "\n]{0,10}[" + _D + "](?:" + _SEPW + "{0,3}[" \
     + _D + "]){4}"
-_FIRST = _AT + "pPｐＰwWｗＷ.．ドど+＋0０8８電℡☎☏✆📞tTｔＴfFｆＦ携ケフでアあｱ_＿口普当記"
-_DASHW = "[\\-－" + DASHES + "]"
+# From the first character of a word for an account to the number
+_NOW = _forms(" :.、・()[]「」【】<>《》/-") + "*+"
+_TO_NUMBER = "[^" + _D + "\n]{0,11}" + _NOW + "(?:(?:番号|" + _w("no") \
+    + "|№|は)" + _NOW + ")?"
+_FIRST = _AT + "pPｐＰwWｗＷ.．ドどﾄ+＋0０8８電℡☎☏✆📞tTｔＴfFｆＦ携ケフでアあｱaAａＡ_＿" \
+    "口普当貯記"
+_DASHW = _forms("-")
 CAND_RE = re.compile(
     "[" + _FIRST + "](?:"
     "(?<=[" + _AT + "])"
-    "|(?<=[pPｐＰ])[sSｓＳ]?[ 　]?[:：;；/／]"
-    "|(?<=[wWｗＷ])[0-9０-９]?[.．][" + _AL + "]"
-    "|(?<=[.．])(?:" + _w("jp") + "|(?:" + _TLD_ALT + ")(?![" + _L + "]))"
-    "|(?<=[ドど])(?:ット|っと)[ 　]?[)）\\]］}｝>＞】]?[ 　]?[" + _L + "]"
+    "|(?<=[pPｐＰ])[sSｓＳ]?" + _SP + "?[:：;；/／]"
+    "|(?<=[wWｗＷ])\\d?[.．][" + _AL + "]"
+    "|(?<=[.．])(?:" + _w("jp") + "|(?:" + _TLD_ALT + ")(?![" + _L + "])|"
+    + _CLOSE + ")"
+    "|(?<=[ドど])(?:ット|っと)(?:[" + _L + "]|" + _CLOSE + ")"
+    "|(?<=ﾄ)ﾞｯﾄ" + _CLOSE +
     "|(?<=[+＋])[(（]?[1-9１-９]"
     "|(?<=[0０])(?:" + _SEPW + "{0,3}[" + _D + "]){8}"
     "|(?<=[8８])[1１]" + _SEPW + "{1,3}[" + _D + "]"
     "|(?<=[℡☎☏✆📞])" + _CUE_DIGITS +
     "|(?<=電)話" + _CUE_DIGITS +
     "|(?<=携)帯" + _CUE_DIGITS +
-    "|(?<=ケ)[ーイ]タイ" + _CUE_DIGITS +
+    "|(?<=ケ)(?:イ|" + _DASHW + ")タイ" + _CUE_DIGITS +
     "|(?<=フ)ァッ?クス" + _CUE_DIGITS +
     "|(?<=で)んわ" + _CUE_DIGITS +
     "|(?<=[tTｔＴ])[eEｅＥ][lLｌＬ]" + _CUE_DIGITS +
-    "|(?<=[tTｔＴ])[ 　]?[)）\\]］}｝>＞】〉》」』≫][ 　]?[" + _L + "]"
+    "|(?<=[tTｔＴ])(?:" + _w("mark") + ")?" + _CLOSE +
+    "|(?<=[aAａＡ])" + _CLOSE +
     "|(?<=[fFｆＦ])[aAａＡ][xXｘＸ]" + _CUE_DIGITS +
     "|(?<=[アあｱ])(?:っと|ット|ｯﾄ)[^\n]{0,8}?[" + _L + "]"
-    "|(?<=[_＿])[aAａＡ][tTｔＴ][_＿]"
+    "|(?<=[_＿])" + _w("at") + "[_＿]"
+    "|(?<=[\\-－]" + _w("at") + ")[\\-－]"
     "|(?<=[0０])[0-2０-２][" + _D + "]{3}" + _DASHW + "[" + _D + "]" + _DASHW
     + "[" + _D + "]"
-    "|(?<=口)座[^" + _D + "\n]{0,16}[" + _D + "]" + _DASHW + "?[" + _D + "]"
-    "|(?<=[普当])[^" + _D + "\n]{0,24}[" + _D + "]{7}"
+    "|(?<=口)座" + _TO_NUMBER + "[" + _D + "]" + _DASHW + "?[" + _D + "]"
+    "|(?<=[普当貯])" + _TO_NUMBER + "[" + _D + "]{7}"
     "|(?<=記)号[^" + _D + "\n]{0,6}[01０１][" + _D + "]{4}"
     ")")
 
@@ -1125,21 +1146,24 @@ def _find_once(line, wait=True, mail=False):
             # a name with digits only is a price or an amount
             if not a.group(1).partition("@")[0].isdigit():
                 add(a.start(1), a.end(1), "EMAIL", "name")
-    if "." in m or "ット" in m or "っと" in m or "ｯﾄ" in m or "dot" in low:
+    # one of these stands in every word in place of @ (_ATWORD)
+    if "a" in low or "@" in m or "っと" in m or "ット" in m or "ｯﾄ" in m:
         for a in EMAIL_WORD_RE.finditer(m):
             add(a.start(), a.end(), "EMAIL", "word")
-    if "." in m:
+    dot = "." in m
+    if dot:
         a = EMAIL_SYMBOL_RE.search(m)
         while a is not None:
             add(a.start(), a.end(), "EMAIL", "symbol")
             a = EMAIL_SYMBOL_NEXT_RE.match(m, a.end()) or \
                 EMAIL_SYMBOL_RE.search(m, a.end())
-        if mail or MAIL_CUE.search(m) is not None:
-            for rx, kind in ((EMAIL_SYMBOL_CUE_RE, "symbol"),
-                             (EMAIL_SPACED_AT_RE, "word")):
-                for a in rx.finditer(m):
-                    add(a.start(), a.end(), "EMAIL", kind)
-        # 3. host names without http:// or www.
+    if (dot or "at" in low) and (mail or MAIL_CUE.search(m) is not None):
+        for rx, kind in ((EMAIL_SYMBOL_CUE_RE, "symbol"),
+                         (EMAIL_SPACED_AT_RE, "word")):
+            for a in rx.finditer(m):
+                add(a.start(), a.end(), "EMAIL", kind)
+    # 3. host names without http:// or www.
+    if dot:
         for a in BARE_RE.finditer(m):
             s = _after_price(m, a.start())
             e = _url_end(line, m, s, a.end())

@@ -1,7 +1,7 @@
 // Part of yanma. License: BSD-3-Clause.
 //
 // Small functions that behave like those of Python. The patterns come from
-// rules.js, which tools/build_demo.py writes from the patterns of the Python
+// rules.js, which demo/build.py writes from the patterns of the Python
 // package, so that both versions of the tool use the same rules.
 import { RULES } from "./rules.js";
 

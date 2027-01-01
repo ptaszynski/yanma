@@ -270,6 +270,47 @@ class Accounts(Rules):
                 self.assertEqual(masked(self.step, t), t)
 
 
+def random_address(rng):
+    """An invented address in one of many forms."""
+    pick = rng.choice
+
+    def space():
+        return pick(("", "", "", " ", "　", "\xa0"))
+
+    def n():
+        x = str(rng.randrange(1, 10 ** pick((1, 1, 2, 3, 5))))
+        k = rng.random()
+        return x if k < .7 else "".join(
+            "〇一二三四五六七八九"[int(c)] for c in x) if k < .85 else \
+            "".join(chr(ord(c) + 0xFEE0) for c in x)
+
+    kind = rng.randrange(6)
+    if kind == 0:
+        text = pick(("", "", "〒", "郵便番号")) + "%03d" % rng.randrange(1000) + \
+            pick("-－ー−") + "%04d" % rng.randrange(10000) + space() + \
+            pick(("北海道", "東京都千代田区", "京都府", "見本"))
+    elif kind == 1:
+        text = "京都市" + pick(("中京", "上京", "東山")) + "区" + space() + pick(
+            ("烏丸通御池", "寺町", "四条通")) + pick((
+                "上る", "上がる", "上ガル", "下ル", "下がる", "下ﾙ", "東入", "西入る")) + \
+            pick(("", "", "見本町", n() + "番地"))
+    else:
+        hyphen = pick(("-", "-", "－", "ー", "−", "–", "の"))
+        text = pick(("", "東京都", "北海道　", "〒000-0000 ")) + pick((
+            "", "", "千代田区", "軽井沢町", "札幌市中央区", "架空市", "架空郡見本町", "見本村")) + \
+            space() + pick(("丸の内", "丸の内", "みなみ", "大字長倉", "北9条西", "見本町",
+                            "中央通り", "", "大字見本字とても長い名前の見本ヶ丘団地前")) + \
+            space() + pick((
+                hyphen.join((n(), n(), n())), hyphen.join((n(), n())),
+                hyphen.join((n(), n(), n(), n())), n(), n() + "番",
+                n() + space() + "番地" + pick(("", "の")) + n(),
+                n() + space() + "番" + space() + n() + space() + pick(("", "号")),
+                n() + "番の" + n(), n() + space() + "丁目" + n() + hyphen + n(),
+                n() + "丁目" + space() + n() + "番" + space() + n() + "号"))
+    return pick(("", "", "住所:", "【", "例 ", "12-")) + text + pick(
+        ("", "", "です", "。", " 見本ビル9F", "　見本荘99号室", "円"))
+
+
 class Addresses(unittest.TestCase):
     def check(self, pairs):
         for text, want in pairs:
@@ -293,7 +334,27 @@ class Addresses(unittest.TestCase):
             ("東京都 千代田区 丸の内 9-9-9", "東京都 千代田区 " + A),
             ("〒000-0000 千代田区丸の内9-9-9", "〒" + A + " 千代田区" + A),
             ("札幌市中央区南99条西99丁目9-9", "札幌市中央区" + A),
-            ("長野県軽井沢町大字長倉99999番地", "長野県軽井沢町" + A)])
+            ("長野県軽井沢町大字長倉99999番地", "長野県軽井沢町" + A),
+            ("みなみ9-9-9", A), ("丸の内9の9の9", A), ("丸の内9番9", A),
+            ("千代田区丸の内九の九の九", "千代田区" + A),
+            ("丸の内九番九号", A), ("港区麻布十番9-9-9", "港区" + A),
+            ("丸の内99999-9-9", A),
+            ("千代田区丸の内 9番\xa09号", "千代田区" + A)])
+
+    def test_postal_code(self):
+        A = ADDRESS
+        self.check([
+            ("〒000-0000", "〒" + A), ("郵便番号:0000000", "郵便番号:" + A),
+            ("000-0000 東京都千代田区", A + " 東京都千代田区"),
+            ("０００ー００００　北海道へ", A + "　北海道へ"),
+            ("000-0000 渋谷", "000-0000 渋谷"),
+            ("10000-0000東京都", "10000-0000東京都")])
+
+    def test_streets_of_kyoto(self):
+        for street in ("烏丸通御池上る", "烏丸通御池下ル", "烏丸通御池上がる", "烏丸通御池下ガル",
+                       "御池通烏丸東入", "御池通烏丸西入ル", "御池通烏丸東入る"):
+            self.check([("京都市中京区" + street + "へ", "京都市中京区" + ADDRESS +
+                         "へ")])
 
     def test_building(self):
         self.check([
@@ -315,7 +376,22 @@ class Addresses(unittest.TestCase):
             "銀座4丁目の交差点", "中央区銀座4丁目", "2009-10-10に渋谷区でライブ",
             "通算成績2-1-3", "町田1-0で勝利", "渋谷区で2時に集合", "国道99号",
             "背番号3番", "3月4日5時", "市内2-3か所", "区民ホール2階",
-            "丸の内2001-01-01売り上げ", "渋谷区2009-12-01")])
+            "丸の内2001-01-01売り上げ", "渋谷区2009-12-01",
+            # 一番 mostly means "most", and さい is also a town
+            "渋谷一番の一押し", "渋谷区一番の一等地に10年", "丸の内で一番一生懸命",
+            "ください9-9-9", "坂の上がる所")])
+
+    def test_random_lines(self):
+        """The fast test accepts every line in which find() finds an
+        address."""
+        rng = random.Random(20270101)
+        found = 0
+        for _ in range(20000):
+            text = random_address(rng)
+            if addresses.find(text, PLACES):
+                found += 1
+                self.assertTrue(addresses.CAND_RE.search(text), text)
+        self.assertGreater(found, 10000)
 
 
 class Text(Base):

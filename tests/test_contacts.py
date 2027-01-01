@@ -214,7 +214,20 @@ class Emails(Base):
             ("user_at_example.com", E),
             ("メールは user at example.com まで", "メールは " + E + " まで"),
             (fw("user") + "★" + fw("docomo.ne.jp"), E),
+            ("user-at-example.comです", E + "です"),
+            ("user(atmark)example.com", E),
+            ("user(a)example[.]com", E),
+            ("user（ａ）example(ﾄﾞｯﾄ)com", E),
+            ("user\xa0{at}\xa0example【どっと】com", E),
+            ("メールは user at exampleドットcom", "メールは " + E),
+            # the name of a mail service alone
+            ("user(at)docomoです", E + "です"),
+            ("user_at_gmail", E),
+            ("user-at-softbankへ", E + "へ"),
+            ("user（＠）ｙａｈｏｏ", E),
         ])
+        self.unchanged(["(a)docomo (b)softbank", "looking at docomo",
+                        "user(b)docomo"])
 
     def test_no_address(self):
         self.unchanged([
@@ -269,6 +282,18 @@ class Telephones(Base):
                   "03-00000000", "011-0000000", "0157-000000"]:
             self.check([(n + "へどうぞ", T + "へどうぞ"),
                         (fw(n), T)])
+
+    def test_any_space(self):
+        self.check([
+            ("03\xa00000\xa00000", T),
+            (fw("090\xa00000\xa00000") + "です", T + "です"),
+            ("TEL\xa022-0000", "TEL\xa0" + T),
+            ("電話　0157\xa000\xa00000", "電話　" + T),
+            ("ケ−タイ：090　0000　0000", "ケ−タイ：" + T),
+            # also directly before another item
+            ("03 - 0000 - 0000user@example.com", T + E),
+            ("(0157)\xa000 - 0000www.example.com", T + U),
+        ])
 
     def test_toll_free(self):
         for n in ["0120-000-000", "0120-00-0000", "0120000000",
@@ -488,12 +513,17 @@ class Accounts(Base):
             ("記号：１０１２０－１　番号：１２３４５６７１", "記号：" + B),
             ("電話番号 0157-00-0000 口座番号 1234567",
              "電話番号 " + T + " 口座番号 " + B),
+            ("例銀行 例支店（当）7654321", "例銀行 例支店（当）" + B),
+            ("例銀行 当 7654321", "例銀行 当 " + B),
+            ("貯蓄預金 1234567", "貯蓄預金 " + B),
+            ("貯蓄:" + fw("1234567"), "貯蓄:" + B),
+            ("口座" + "　" * 40 + "No. 1234567", "口座" + "　" * 40 + "No. " + B),
         ])
         self.unchanged([
             "普通1000円", "普通 1234567円", "普通の人が1234567人",
             "当選番号 1234567", "記号 12345", "口座に1000円",
             "普通電車で10分、1234567歩", "日記123456789", "人口1234567人",
-            "普通 12345678",
+            "普通 12345678", "貯蓄1234567円", "貯蓄 1,234,567", "本当 1234567",
         ])
 
 
@@ -958,9 +988,76 @@ class LongLines(unittest.TestCase):
                 self.assertLess(seconds, 5)
 
 
+def random_line(rng):
+    """A line with an invented number or address in one of the forms of the
+    rules, with any kind of space, hyphen and bracket."""
+    pick = rng.choice
+
+    def n(*sizes):
+        return "".join(pick("0123456789") for _ in range(pick(sizes)))
+
+    def space():
+        return pick(("", "", "", " ", "　", "\xa0", "\t"))
+
+    def mark():
+        return space() + pick(("", "", ":", "：", "番号は", "・", "/", "」")) + \
+            space()
+
+    hyphen = pick("-－ー−‐–―ｰ")
+    kind = rng.randrange(4)
+    if kind == 0:
+        sep = pick((hyphen, hyphen, " ", "　", "\xa0", ".", "・", "/", "_", "",
+                    " " + hyphen + " "))
+        text = pick(("", "", "TEL", "Fax", "電話", "でんわ", "℡", "☎", "携帯", "ケータイ",
+                     "ケ−タイ", "ファックス", "ファクス")) + mark() + sep.join(pick((
+                         ("090", n(4), n(4)), ("03", n(4), n(4)),
+                         ("0166", n(2), n(4)), ("0120", n(3), n(3)),
+                         ("0900", n(3), n(3)), ("+1", n(3), n(3), n(4)),
+                         ("81", "90", n(4), n(4)), (n(2, 3), n(4)),
+                         (n(4), n(2), n(4)))))
+    elif kind == 1:
+        text = pick((
+            pick(("普通", "当座預金", "貯蓄貯金", "（普）", "（当）", "支店 当", "口座"))
+            + mark() + n(7),
+            "口座番号" + mark() + n(1, 2, 3) + hyphen + n(4, 5, 6),
+            "記号" + space() + "1" + n(4) + "番号" + space() + n(8),
+            "00" + n(3) + hyphen + n(1) + hyphen + n(*range(1, 8))))
+    elif kind == 2:
+        a, b = pick(("()", "[]", "（）", "【】", "<>", "《》", "『』"))
+        at = pick(("@", "＠", "a", "at", "atmark", "あっと", "アットマーク", "ｱｯﾄ"))
+        dot = pick((".", ".", "ドット", "どっと", a + "ドット" + b, a + "ﾄﾞｯﾄ" + b,
+                    a + "dot" + b, a + space() + "." + b))
+        text = pick(("", "", "メール:", "mail ")) + "user" + pick((
+            space() + a + space() + at + space() + b + space(), "あっと", "＿at＿",
+            "-at-", "－ａｔ－", "★", "☆@", "@@", " at ")) + pick((
+                "docomo", "gmail", "example" + dot + "com",
+                "example" + dot + "ne" + dot + "jp", "softbank.ne.jp"))
+    else:
+        text = pick(("http", "ttp", "ttps", "ftp", "www", "WWW2")) + space()
+        text += pick(("://", ":/", "//", ".")) + space() + pick((
+            "example.com/a", "192.0.2.1/", "localhost/a", "例.jp", "a.example"))
+    if rng.random() < .2:
+        text = fw(text)
+    return pick(("", "", "○", "例 ", "1、")) + text + pick(
+        ("", "", "です", "。", " 9", " ok.", "user@example.com"))
+
+
 class Pretest(unittest.TestCase):
-    def test_every_masked_line_passes_the_cheap_test(self):
-        # The cheap test must accept every line that the patterns change.
+    """Fast tests decide which rules read a line. They may not leave out a
+    passage that the rules find."""
+    # contains no passage, but with these characters every rule is used
+    END = "、。 記 a. at っと 1a"
+
+    def check(self, text):
+        """The result is the same when every rule reads the line. Returns
+        True when it contains a passage."""
+        spans = contacts.find_spans(text)
+        self.assertEqual(spans, contacts.find_spans(text + self.END), text)
+        if spans:
+            self.assertTrue(contacts.CAND_RE.search(text), text)
+        return bool(spans)
+
+    def test_all_examples(self):
         loader = unittest.defaultTestLoader
         texts = []
 
@@ -973,17 +1070,20 @@ class Pretest(unittest.TestCase):
 
             def unchanged(self, pairs):
                 texts.extend(pairs)
-        for cls in (Urls, Emails, Telephones, Mixed, Glued,
+        for cls in (Urls, Emails, Telephones, Accounts, Mixed, Glued,
                     OrderNumbers, AfterCue):
             for name in loader.getTestCaseNames(cls):
                 if name in ("test_random_lines",
                             "test_second_run_finds_nothing"):
                     continue
                 getattr(cls, name)(Collect())
-        self.assertGreater(len(texts), 300)
-        for t in texts:
-            if contacts.mask(t) != t:
-                self.assertTrue(contacts.CAND_RE.search(t), t)
+        self.assertGreater(sum(map(self.check, texts)), 300)
+
+    def test_random_lines(self):
+        self.assertEqual(contacts.find_spans(self.END), [])
+        rng = random.Random(20270101)
+        found = sum(self.check(random_line(rng)) for _ in range(20000))
+        self.assertGreater(found, 12000)
 
 
 if __name__ == "__main__":

@@ -23,7 +23,7 @@ The tables below list the types with their reasons. The command `yanma text --li
 | `ADDRESS` | `short` | The same with a single number | `千代田区丸の内9番` |
 | `ADDRESS` | `town` | A town with a house number, without a municipality before it | `丸の内9丁目9番9号` |
 | `ADDRESS` | `street` | Streets of Kyoto with a direction after them, also without a number | `京都市中京区烏丸通御池上る` |
-| `ADDRESS` | `postal_code` | A postal code | `〒100-0000` |
+| `ADDRESS` | `postal_code` | A postal code after 〒 or 郵便番号, or directly before the name of a prefecture | `〒100-0000` |
 
 ### Names of persons
 

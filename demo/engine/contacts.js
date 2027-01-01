@@ -643,7 +643,7 @@ function accounts(d) {
     }
     out.push([a.index, a.end, "postal"]);
   }
-  if (search(P("ACCOUNT_WORD"), d) || d.includes("記号") || d.includes("普")) {
+  if (search(P("ACCOUNT_FIRST"), d)) {
     const rx = P("ACCOUNT_RE");
     for (const a of matches(rx, d)) {
       const [s, e] = span(rx, a, matchedGroup(rx, a));
@@ -739,22 +739,25 @@ function findOnce(line, wait, mail) {
       }
     }
   }
-  if (m.includes(".") || m.includes("ット") || m.includes("っと") || m.includes("ｯﾄ") ||
-      low.includes("dot")) {
+  if (low.includes("a") || m.includes("@") || m.includes("っと") || m.includes("ット") ||
+      m.includes("ｯﾄ")) {
     for (const a of matches(P("EMAIL_WORD_RE"), m)) add(a.index, a.end, "EMAIL", "word");
   }
-  if (m.includes(".")) {
+  const dot = m.includes(".");
+  if (dot) {
     let a = search(P("EMAIL_SYMBOL_RE"), m);
     while (a) {
       add(a.index, a.end, "EMAIL", "symbol");
       a = match(P("EMAIL_SYMBOL_NEXT_RE"), m, a.end) || search(P("EMAIL_SYMBOL_RE"), m, a.end);
     }
-    if (mail || search(P("MAIL_CUE"), m)) {
-      for (const [name, kind] of [
-        ["EMAIL_SYMBOL_CUE_RE", "symbol"], ["EMAIL_SPACED_AT_RE", "word"]]) {
-        for (const x of matches(P(name), m)) add(x.index, x.end, "EMAIL", kind);
-      }
+  }
+  if ((dot || low.includes("at")) && (mail || search(P("MAIL_CUE"), m))) {
+    for (const [name, kind] of [
+      ["EMAIL_SYMBOL_CUE_RE", "symbol"], ["EMAIL_SPACED_AT_RE", "word"]]) {
+      for (const x of matches(P(name), m)) add(x.index, x.end, "EMAIL", kind);
     }
+  }
+  if (dot) {
     for (const x of matches(P("BARE_RE"), m)) {
       const s = afterPrice(m, x.index);
       const e = urlEnd(line, m, s, x.end);
