@@ -115,7 +115,7 @@ Please open an [issue](https://github.com/ptaszynski/yanma/issues) when you find
 
 If you use yanma in your research, please cite the version that you used:
 
-> Ptaszynski, M. (2027). yanma: finding and masking personal names in Japanese text (version 1.0.1). Zenodo. https://doi.org/10.5281/zenodo.25857536
+> Ptaszynski, M. (2027). yanma: finding and masking personal names in Japanese text (version 1.0.2). Zenodo. https://doi.org/10.5281/zenodo.25859194
 
 Each version has its own DOI on Zenodo. The DOI [10.5281/zenodo.25857535](https://doi.org/10.5281/zenodo.25857535) stands for all versions and leads to the newest one. The button "Cite this repository" on GitHub shows the citation in the formats APA and BibTeX. The data of this citation come from [CITATION.cff](CITATION.cff).
 

@@ -114,7 +114,7 @@ Python:
 
 研究でyanmaを使う場合は、使用したバージョンを引用してください。
 
-> Ptaszynski, M. (2027). yanma: finding and masking personal names in Japanese text (version 1.0.1). Zenodo. https://doi.org/10.5281/zenodo.25857536
+> Ptaszynski, M. (2027). yanma: finding and masking personal names in Japanese text (version 1.0.2). Zenodo. https://doi.org/10.5281/zenodo.25859194
 
 Zenodoでは、バージョンごとにDOIが付与されます。[10.5281/zenodo.25857535](https://doi.org/10.5281/zenodo.25857535)は全バージョン共通のDOIで、最新版のページにつながります。引用情報は[CITATION.cff](CITATION.cff)にもあり、GitHubの「Cite this repository」ボタンからも確認できます。
 
